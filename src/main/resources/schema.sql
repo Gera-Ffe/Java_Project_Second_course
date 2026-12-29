@@ -1,0 +1,46 @@
+CREATE TABLE IF NOT EXISTS users (
+    id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password_hash VARCHAR(100) NOT NULL,
+    role VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tests (
+    id BIGSERIAL PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    teacher_id BIGINT NOT NULL REFERENCES users(id),
+    status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS questions (
+    id BIGSERIAL PRIMARY KEY,
+    test_id BIGINT NOT NULL REFERENCES tests(id) ON DELETE CASCADE,
+    text VARCHAR(500) NOT NULL,
+    order_num INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS options (
+    id BIGSERIAL PRIMARY KEY,
+    question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+    text VARCHAR(500) NOT NULL,
+    correct BOOLEAN NOT NULL DEFAULT FALSE,
+    order_num INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS attempts (
+    id BIGSERIAL PRIMARY KEY,
+    test_id BIGINT NOT NULL REFERENCES tests(id),
+    student_id BIGINT NOT NULL REFERENCES users(id),
+    score INT NOT NULL,
+    total_questions INT NOT NULL,
+    submitted_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE(test_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS answers (
+    id BIGSERIAL PRIMARY KEY,
+    attempt_id BIGINT NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+    question_id BIGINT NOT NULL REFERENCES questions(id),
+    option_id BIGINT NOT NULL REFERENCES options(id)
+);
